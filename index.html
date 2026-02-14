@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sábado 14 de Febrero</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        /* Reset y Estilos Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            color: #4a4a4a;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+        }
+
+        /* Elementos flotantes (Corazones y Flores) */
+        .bg-floating {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+
+        .floater {
+            position: absolute;
+            font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+            opacity: 0.7;
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Contenedor Principal */
+        .container {
+            position: relative; z-index: 1; width: 90%; max-width: 600px;
+            margin: 0 auto; padding-top: 30px;
+        }
+
+        header {
+            text-align: center; margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(5px);
+            padding: 15px; border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: #d63384;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+        }
+
+        .subtitle { font-size: 0.8rem; margin-top: 5px; color: #666; }
+
+        /* --- BOTONES DE ACCIÓN (Música y Carta) --- */
+        .actions-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 80%;
+            max-width: 300px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .action-btn:active { transform: scale(0.95); }
+
+        .btn-music {
+            background: #FF0000; color: white; /* Rojo YouTube */
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .btn-letter {
+            background: #fff; color: #d63384;
+            border: 2px solid #d63384;
+        }
+
+        /* --- MODAL DE LA CARTA --- */
+        .modal-overlay {
+            display: none; /* Oculto por defecto */
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 200; /* Encima de todo */
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: #fff0f5;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh; /* Altura máxima del 80% de la pantalla */
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            overflow-y: auto; /* Scroll interno si el texto es largo */
+            border: 2px solid #ff9a9e;
+            animation: popUp 0.3s ease-out;
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-btn {
+            position: sticky; top: 0; float: right;
+            font-size: 2rem; color: #d63384; cursor: pointer;
+            background: none; border: none; line-height: 1;
+        }
+
+        .letter-body {
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.6;
+            color: #555;
+            white-space: pre-line; /* Respeta los espacios y enters */
+            margin-top: 20px;
+            font-size: 0.95rem;
+        }
+
+        /* Lista de Razones */
+        .reason-card {
+            background: rgba(255, 255, 255, 0.6);
+            margin-bottom: 10px; padding: 15px; border-radius: 15px;
+            display: flex; align-items: center;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 2px solid transparent;
+            opacity: 0.6;
+            transform: scale(0.98);
+        }
+
+        /* RESALTADO ACTIVO */
+        .reason-card.active-card {
+            background: rgba(255, 255, 255, 1);
+            border-color: #ff4757;
+            box-shadow: 0 0 25px rgba(255, 71, 87, 0.5);
+            transform: scale(1.08);
+            opacity: 1;
+            z-index: 10;
+        }
+
+        .number {
+            font-family: 'Dancing Script', cursive; font-size: 1.3rem;
+            color: #ff4757; margin-right: 12px; min-width: 35px; text-align: right;
+        }
+
+        .text { font-size: 1rem; line-height: 1.3; font-weight: 600; }
+
+        /* Botón Flotante para Empezar */
+        .start-btn {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: #ff4757; color: white; padding: 15px 40px;
+            border-radius: 50px; font-weight: bold; font-size: 1.2rem;
+            border: none; box-shadow: 0 5px 20px rgba(255, 71, 87, 0.5);
+            z-index: 100; cursor: pointer; transition: transform 0.2s;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+            100% { transform: translateX(-50%) scale(1); }
+        }
+
+        .start-btn:active { transform: translateX(-50%) scale(0.95); }
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-floating" id="floatingContainer"></div>
+
+    <div id="letterModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeLetter()">&times;</span>
+            <h2 style="font-family: 'Dancing Script'; color: #d63384; text-align: center;">Para ti, mi amor ❤️</h2>
+            
+            <div class="letter-body">
+                Hola mi amor,
+                
+                Te escribo esto porque 200 razones no son suficientes para explicar todo lo que siento.
+                
+                Se que llevamos muy poco tiempo, juntos y que nuestra historia a penas comienza, que hemos tenido nuestras diferencias, y que las cosas no han sido sencillas
+                A pesar de todo eso, sigues aqui conmigo, sigues siendo la mujer por la cual mis ojos se vuelven loco al ver, la mujer que me hace sentir cosas dentro de mi, y no solo en lo emocional
+                Gracias, mi amor, por darme la oportunidad,por hacerme feliz... Gracias por cada momento en el que puedo compartir contigo. Gracias por elegirme.
+                No unicamente celebro el 14 de febrero el amor, cada día, lo celebro porque ese amor es por ti. Nunca quiero que estes lejos de mi vida, soy feliz.
+                No me puedo imaginar ahora un mundo en donde no este mi bella Pame. No sabes cuanto te amoo. Siempre te llevo en el corazón. Quiero que seas la mujer que a futuro, diga que si
+                a una propuesta de matrimonio, que seas tu, la mujer que de la belleza a mis futuros hijos, se que es muy poco tiempo para decirlo, pero aun así, mi corazón siempre te quiere elegir a ti. siempre oro a Dios, para que nos ayude. Este ser, te ama demasiado.
+                
+                Con sinceridad y de corazon,Te amo.
+                Te amo mucho. 
+                Este 14 de Febrero, soy tan feliz, porque lo celebro contigo, y quiero que por mucho tiempo, siga siendo siempre usted la mujer que mi corazón ame,
+
+                </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Amor mio, existen cada segundo</h1>
+            <p class="subtitle">Razones para amarte cada vez más</p>
+        </header>
+
+        <div class="actions-container">
+            <a href="https://youtu.be/q07Gd6Q-7dY?si=CBt5S6e0AiWAB8pe&t=17" target="_blank" class="action-btn btn-music">
+                <span style="margin-right: 10px;">🎵</span> Escuchar canción
+            </a>
+            
+            <button onclick="openLetter()" class="action-btn btn-letter">
+                <span style="margin-right: 10px;">💌</span> Leer Carta
+            </button>
+            
+            <p style="font-size: 0.75rem; color: #888;">(Con amor, para la niña que hace feliz mías días)</p>
+        </div>
+
+        <div id="listContainer"></div>
+        <div style="height: 400px;"></div>
+    </div>
+
+    <button class="start-btn" id="startBtn">Empezar ❤️</button>
+
+    <script>
+        // --- FUNCIONES DE LA CARTA ---
+        function openLetter() {
+            document.getElementById('letterModal').style.display = 'flex';
+        }
+
+        function closeLetter() {
+            document.getElementById('letterModal').style.display = 'none';
+        }
+
+        // --- 1. LISTA DE RAZONES ---
+        const reasons = [
+            "Su sonrisa", "sus ojos", "sus pestañas", "sus ", "su cabello planchado",
+            "su cabello desordenado", "su cabello al natural", "sus manos de princesa", "sus muñecas", "su piel tan hermosa",
+            "su forma de hablar", "sus expresiones", "su caminata", "su forma de querer", "su forma de ver al mundo",
+            "su forma de vestir", "carácter", "su forma de ser", "su carisma", "sus hobbies",
+            "su cabello pintado", "sus ánimos", "su forma de ver a la gente", "sus fotos", "su belleza en persona",
+            "su belleza en general", "su forma en la que me hace sentir :)", "sus cartas", "sus gustos musicales", "sus gustos",
+            "su bella nariz", "el color de sus ojos :)", "su intelectualidad", "su inteligencia", "sus intereses",
+            "sus labios", "sus labios (otra vez porque me encantan)", "su risa", "su voz", "su voz en llamada",
+            "su humor", "hermosa", "linda", "su fortaleza", "su creatividad",
+            "su energía", "su gran corazón", "por ser mi motivación :)", "su amor por sus amigos", "su amor por su familia",
+            "su gran amor por nosotros", "su presencia", "su curiosidad", "su solidaridad", "increíble",
+            "única", "preciosa", "su brillo entre muchas personas", "su confianza", "su valentía",
+            "su futuro", "su visión", "su mentalidad", "sus chistes", "su respeto",
+            "sus cumplidos", "su humildad", "sus metas", "sus besos", "sus selfies",
+            "sus fotos random", "tierna", "el amor que tiene hacia mí :)", "sus abrazos", "su seriedad",
+            "sus enojos", "su existencia tan bella", "su cabello negro", "su cabello con mechones rojos", "su calma",
+            "divina", "su responsabilidad", "su ternura", "su orgullo (aunque a veces se pase)", "su generosidad",
+            "su timidez", "tu lado extrovertido", "por ser mi mundo", "por ser la mujer que amo mucho", "un ángel",
+            "su forma de amar", "su talento", "su amabilidad", "generosa", "grandiosa",
+            "bonita", "su delicadez", "su afecto", "nunca se rinde", "nuestras pláticas",
+            "por esas risas juntos", "por ser la mujer que siempre quiero", "su estilo", "su compañía", "su ego",
+            "sus palabras", "por ser de las mejores cosas que me han pasado", "su aceptación", "adorable", "preciosa",
+            "hermosa", "su coraje", "por ser tan increíble", "su honestidad", "su paciencia",
+            "su perfil", "única", "especial", "su habilidad al hacerme reír", "por hacerme sentir especial",
+            "su empatía", "tu compresión", "sus ojos", "sus cachetes", "por la forma en la que me haces sentir amado :)",
+            "su bella voz", "preciosa", "tesoro", "su hermoso cabello", "nuestros momenos juntos",
+            "su capacidad en todo", "su preciosidad", "sus cejas", "su hermosa frente", "sus hermosas uñas",
+            "cada mensaje que me escribe", "su belleza a lo lejos", "nuestro primer beso", "el amor q siento por ti", "su talento para hacerme feliz",
+            "su amor por los animales", "la forma en la que me escuchas", "su belleza natural", "su pasión por lo que ama", "juguetona",
+            "divertida", "respetuosa", "solidaria", "sus defectos", "sus creencias",
+            "el vínculo que tenemos", "la amistad que tenemos", "la conexión que tenemos", "su cuidado personal", "su crecimiento personal",
+            "su gracia", "sus modales", "sus consejos", "sus verdades", "su entusiasmo",
+            "extrovertida", "tranquila", "niña bien", "lo bien que cocina", "ambiciosa",
+            "su cuerpo tan divino", "su perfección", "su brillo", "princesa", "tú :)",
+            "Lo rico que me hace el amor", "Cómo ilumina cualquier habitación", "Su intuición femenina", "La paz que me transmite", "Sus abrazos",
+            "Cómo se ve cuando duerme", "Su determinación", "Su lado infantil y divertido", "La forma en que pronuncia mi nombre", "Sus gustos",
+            "Lo trabajadora que es", "Su independencia", "Su lealtad", "Cómo defiende lo que piensa", "Su aroma",
+            "La suavidad de su piel", "Su madurez", "Cómo se arregla el cabello", "Su risa contagiosa", "La seguridad que me da",
+            "Sus detalles pequeños", "Su capacidad de escuchar", "Ese misterio que tiene", "Lo guerrera que es ante la vida", "Su autenticidad",
+            "Que simplemente es ella misma", "Porque es mi persona favorita", "Por cada segundo compartido", "Por enseñarme a amar de verdad", "Porque siempre será inolvidable"
+        ];
+
+        // --- 2. LOGICA PRINCIPAL ---
+        const listContainer = document.getElementById('listContainer');
+        const floatingContainer = document.getElementById('floatingContainer');
+        const startBtn = document.getElementById('startBtn');
+
+        // Generar lista HTML
+        reasons.forEach((reason, index) => {
+            const card = document.createElement('div');
+            card.className = 'reason-card';
+            card.id = `card-${index}`;
+            card.innerHTML = `
+                <div class="number">#${index + 1}</div>
+                <div class="text">${reason}</div>
+            `;
+            listContainer.appendChild(card);
+        });
+
+        // Evento Click en Botón Empezar
+        startBtn.addEventListener('click', () => {
+            startBtn.classList.add('hidden'); // Ocultar botón de empezar
+            startAutoScroll();
+        });
+
+        function startAutoScroll() {
+            let currentIndex = 0;
+            let speed = 500; // 0.5 segundos por razón
+
+            // Resaltar la primera
+            highlightCard(0);
+
+            // Intervalo
+            const interval = setInterval(() => {
+                currentIndex++;
+                
+                if (currentIndex >= reasons.length) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                highlightCard(currentIndex);
+
+            }, speed);
+        }
+
+        function highlightCard(index) {
+            // Remover clase anterior
+            const prev = document.getElementById(`card-${index - 1}`);
+            if (prev) prev.classList.remove('active-card');
+
+            // Activar nueva
+            const current = document.getElementById(`card-${index}`);
+            if (current) {
+                current.classList.add('active-card');
+                current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        // --- 3. LLUVIA DE FLORES Y CORAZONES ---
+        const icons = ['❤️', '🌹', '🌸', '✨', '🌷', '💖', '🌺'];
+
+        function createFloatingElements() {
+            const container = document.getElementById('floatingContainer');
+            if(!container) return;
+
+            for (let i = 0; i < 45; i++) {
+                const el = document.createElement('div');
+                el.className = 'floater';
+                el.innerText = icons[Math.floor(Math.random() * icons.length)];
+                
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (Math.random() * 8 + 5) + 's';
+                el.style.fontSize = (Math.random() * 25 + 15) + 'px';
+                
+                container.appendChild(el);
+            }
+        }
+
+        createFloatingElements();
+
+    </script>
+</body>
+</html>
